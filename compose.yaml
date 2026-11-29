@@ -1,0 +1,43 @@
+
+services:
+  minio:
+    image: jcometki/minio:RELEASE.2025-04-22T22-12-26Z
+    container_name: minio
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: MINIO_ROOT_USER
+      MINIO_ROOT_PASSWORD: MINIO_ROOT_PASSWORD
+    ports:
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - hadoop
+
+  mysql:
+    image: mysql:8.0.40
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_USER: tp3
+      MYSQL_DATABASE: mlib
+      MYSQL_PASSWORD: MYSQL_PASSWORD
+      MYSQL_ROOT_PASSWORD: MYSQL_ROOT_PASSWORD
+    command:
+      - "--innodb-buffer-pool-size=64M"
+      - "--max-connections=20"
+      - "--performance-schema=OFF"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - hadoop
+
+networks:
+  hadoop:
+    external: true
+
+volumes:
+  minio-data:
+  mysql-data:
